@@ -148,3 +148,45 @@ neomutt() {
     if [ -n "$TMUX" ]; then TERM=tmux-direct command neomutt "$@"
     else TERM=xterm-direct command neomutt "$@"; fi
 }
+
+# ---------------------------------------------------------------------------
+# History (big, shared between terminals/tmux panes, no duplicates)
+# ---------------------------------------------------------------------------
+HISTSIZE=100000
+HISTFILESIZE=200000
+HISTCONTROL=ignoreboth:erasedups
+HISTTIMEFORMAT='%F %T  '
+shopt -s histappend
+# smile_prompt must stay first: it reads $? of the last command
+PROMPT_COMMAND="smile_prompt; history -a"
+
+# ---------------------------------------------------------------------------
+# fzf: Ctrl-R fuzzy history, Ctrl-T insert file path, Alt-C cd into folder
+# ---------------------------------------------------------------------------
+command -v fzf >/dev/null && eval "$(fzf --bash)"
+
+# ---------------------------------------------------------------------------
+# zoxide: `cd` learns your folders. `cd mirror` jumps to the best match when
+# there is no ./mirror; `cdi` picks interactively. Plain `cd path` is unchanged.
+# Must come after PROMPT_COMMAND is set (it adds its own hook).
+# ---------------------------------------------------------------------------
+command -v zoxide >/dev/null && eval "$(zoxide init bash --cmd cd)"
+
+# ---------------------------------------------------------------------------
+# tmux-twin <session> [window]: second, independent view of a session
+# (same windows, but its own current window) — e.g. two monitors showing
+# different windows of HA-Mirrors. The twin disappears when you detach it.
+# ---------------------------------------------------------------------------
+tmux-twin() {
+    local s="${1:-$(tmux display -p '#S' 2>/dev/null)}"
+    if [ -z "$s" ]; then echo "usage: tmux-twin <session> [window]"; return 1; fi
+    local twin="${s}-twin"
+    if ! tmux has-session -t "=$twin" 2>/dev/null; then
+        tmux new-session -d -t "=$s" -s "$twin" || return 1
+        tmux set -t "=$twin" destroy-unattached on
+    fi
+    [ -n "$2" ] && tmux select-window -t "=$twin:$2"
+    if [ -n "$TMUX" ]; then tmux switch-client -t "=$twin"; else tmux attach -t "=$twin"; fi
+}
+_tmux_twin_complete() { COMPREPLY=($(compgen -W "$(tmux ls -F '#S' 2>/dev/null)" -- "${COMP_WORDS[1]}")); }
+complete -F _tmux_twin_complete tmux-twin
