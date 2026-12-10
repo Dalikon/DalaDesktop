@@ -22,8 +22,8 @@
 
 "modules-left": [	
 	"idle_inhibitor", 
-	"group/mobo_drawer",
 	"hyprland/workspaces#numbers",
+	"hyprland/submap",
 	"tray"
   //"mpris", 
 	],
@@ -36,6 +36,7 @@
     
 "modules-right": [
 	"hyprland/window",  
+	"group/mobo_drawer",
 	"battery",
  	"group/audio", 
 	"group/status",

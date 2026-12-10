@@ -43,3 +43,7 @@ configs/autostart/
 
 # Build artifacts
 InstallRepos/
+
+# Rewritten by the monitor watcher (UserScripts/detectMonitorChange2.sh) on every dock/undock
+configs/hypr/monitors.lua
+configs/waybar/config

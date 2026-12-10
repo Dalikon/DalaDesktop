@@ -13,6 +13,7 @@ require("lazy").setup({
   require("plugins.others"),
   require("plugins.nvim-tree"),
   require("plugins.harpoon"),
+  require("plugins.latex"),
 }, {
   ui = {
     border = "rounded",

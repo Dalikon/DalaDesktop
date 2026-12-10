@@ -57,6 +57,21 @@ hl.config({
             special           = true,
             popups            = true,
         },
+
+        -- 0.56+: inner glow, active window only; matches the steel-blue border
+        glow = {
+            enabled        = true,
+            range          = 8,
+            render_power   = 3,
+            color          = { colors = { "rgba(4682b488)", "rgba(87ceeb66)" }, angle = 45 },
+            color_inactive = "rgba(00000000)",
+        },
+
+        -- 0.56+: blur windows while they move/resize (samples 1–64)
+        motion_blur = {
+            enabled = true,
+            samples = 7,
+        },
     },
 
     group = {
@@ -103,6 +118,7 @@ hl.animation({ leaf = "windowsOut",  enabled = true, speed = 5,   bezier = "winO
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 5,   bezier = "wind",    style = "slide" })
 hl.animation({ leaf = "border",      enabled = true, speed = 10,  bezier = "linear"   })
 hl.animation({ leaf = "borderangle", enabled = true, speed = 100, bezier = "linear",  style = "loop"  })
+hl.animation({ leaf = "glowangle",   enabled = true, speed = 100, bezier = "linear",  style = "loop"  })
 hl.animation({ leaf = "fade",        enabled = true, speed = 5,   bezier = "overshot" })
 hl.animation({ leaf = "workspaces",  enabled = true, speed = 5,   bezier = "wind"     })
 hl.animation({ leaf = "windows",     enabled = true, speed = 5,   bezier = "bounce",  style = "popin" })

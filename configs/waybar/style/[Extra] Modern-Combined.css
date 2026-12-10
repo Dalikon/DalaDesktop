@@ -303,3 +303,12 @@ tooltip {
 
 #custom-swaync{
     color: #ffd700;}
+
+/*-----Submap (e.g. SUPER+R resize mode)----*/
+#submap {
+	color: #11111b;
+	background-color: @peach;
+	border-radius: 10px;
+	padding: 0px 8px;
+	margin: 3px 4px;
+}

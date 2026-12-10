@@ -34,13 +34,8 @@
 
 "group/mobo_drawer": {
 	"orientation": "inherit",
-	"drawer": {
-		"transition-duration": 500,
-		"children-class": "cpu",
-		"transition-left-to-right": true
-        },
 	"modules": [
-		"temperature",		
+		"temperature",
 		"cpu",
 		"power-profiles-daemon",	
 		"memory",

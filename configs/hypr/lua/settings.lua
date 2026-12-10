@@ -15,7 +15,7 @@ hl.config({
 
     general = {
         resize_on_border = true,
-        layout           = "hy3",
+        layout           = hl.plugin.hy3 and "hy3" or "master", -- fallback if plugin not loaded
     },
 
     input = {
@@ -85,6 +85,9 @@ hl.config({
 -- Wacom One tablet: map pen to eDP-1 panel regardless of active monitor
 hl.device({ name = "wacom-one-by-wacom-m-pen", output = "eDP-1" })
 
--- 3-finger swipe gestures (left = next workspace, right = prev)
-hl.gesture({ fingers = 3, direction = "left",  action = "workspace", workspace_name = "e-1" })
-hl.gesture({ fingers = 3, direction = "right", action = "workspace", workspace_name = "e+1" })
+-- 3-finger horizontal swipe switches workspaces (flip with gestures.workspace_swipe_invert)
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+
+-- 3-finger vertical swipe toggles the workflow special workspace, same as SUPER+W
+hl.gesture({ fingers = 3, direction = "vertical", action = "special", workspace_name = "workflow" })
+
