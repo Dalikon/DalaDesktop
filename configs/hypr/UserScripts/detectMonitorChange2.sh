@@ -9,23 +9,30 @@ SCRIPTS_DIR="$HOME/.config/hypr/scripts"
 configure_monitors() {
     sleep 1
 
-    MONITORS_JSON=$(echo "j/monitors" | socat - UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock)
-    echo $MONITORS_JSON
-    if [[ "$MONITORS_JSON" == *"[]"* ]] || \
-        echo "$MONITORS_JSON" | jq -e '(( [.[] | .id] | sort ) == [0]) or (any(.[]; .name == "FALLBACK"))' > /dev/null; then
+    # "monitors all" also lists disabled outputs (eDP-1 is disabled in the koleje profile).
+    # Decide by output names/descriptions, NOT ids: Hyprland hands out a new, higher id
+    # every time a monitor is re-plugged, so id-based matching broke after re-docking.
+    MONITORS_JSON=$(echo "j/monitors all" | socat - UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock)
+    EXTERNALS=$(echo "$MONITORS_JSON" | jq -r '.[] | select(.name != "eDP-1" and .name != "FALLBACK") | .description')
+    echo "External monitors:"; echo "${EXTERNALS:-<none>}"
+
+    HOME_MAIN="Microstep MAG274Q QD E2 CC2HC24301384"
+    HOME_SECOND="Samsung Electric Company S24F350 H4ZK102336"
+
+    if [[ -z "$EXTERNALS" ]]; then
         echo "Only laptop setup"
         cp "$MONITOR_DIR/laptop_only.lua" "$CURRENT_CONF"
-		ln -sf "/home/dala/.config/waybar/configs/[TOP] Default Dala Laptop" /home/dala/.config/waybar/config
+        ln -sf "$HOME/.config/waybar/configs/[TOP] Default Dala Laptop" "$HOME/.config/waybar/config"
 
-    elif echo "$MONITORS_JSON" | jq -e '( [.[] | .id] | sort ) == [0,1,2]' > /dev/null; then
+    elif grep -qxF "$HOME_MAIN" <<< "$EXTERNALS" && grep -qxF "$HOME_SECOND" <<< "$EXTERNALS"; then
         echo "Dual monitor home setup"
         cp "$MONITOR_DIR/koleje.lua" "$CURRENT_CONF"
-		ln -sf "/home/dala/.config/waybar/configs/[TOP] Default Dala Koleje" /home/dala/.config/waybar/config
+        ln -sf "$HOME/.config/waybar/configs/[TOP] Default Dala Koleje" "$HOME/.config/waybar/config"
 
-    elif echo "$MONITORS_JSON" | jq -e '( [.[] | .id] | sort ) == [0,1]' > /dev/null; then
-        echo "Single external monitor setup"
-        ln -sf "/home/dala/.config/waybar/configs/[TOP] Default Dala Laptop" /home/dala/.config/waybar/config
+    else
+        echo "Other external monitor(s) setup"
         cp "$MONITOR_DIR/hdmi_only.lua" "$CURRENT_CONF"
+        ln -sf "$HOME/.config/waybar/configs/[TOP] Default Dala Laptop" "$HOME/.config/waybar/config"
     fi
 
     systemctl --user restart waybar.service
@@ -79,6 +86,10 @@ handle() {
         schedule_configuration
     fi
    }
+
+# A flag left behind by a killed previous instance would make schedule_configuration
+# ignore every future monitor event, so always start clean.
+rm -f "$TMP_FLAG"
 
 # Run once at startup to correct any stale profile from the previous session
 # (the service already waits 3s before exec, so Hyprland is ready by now)

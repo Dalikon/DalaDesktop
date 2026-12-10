@@ -30,9 +30,9 @@ if [ -d ~/.bashrc.d ]; then
 fi
 
 alias vim='nvim'
-alias ls='eza --icons'
-alias ll='eza -la --icons'
-alias lt='eza --tree --icons'
+alias ls='eza --icons=auto'
+alias ll='eza -la --icons=auto'
+alias lt='eza --tree --icons=auto'
 
 #if [ "`id -u`" -eq 0 ]; then
 #    PS1="\[\033[m\]|\[\033[1;35m\]\t\[\033[m\]|\[\e[1;31m\]\u\[\e[1;36m\]\[\033[m\]@\[\e[1;36m\]\h\[\033[m\]:\[\e[0m\]\[\e[1;32m\][\w]> \[\e[0m\]"
@@ -138,3 +138,13 @@ export PATH=$PATH:$ANDROID_HOME/platform-tools
 export PATH=$PATH:$HOME/.local/bin
 unset rc
 export GIT_DISCOVERY_ACROSS_FILESYSTEM=1
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+# NeoMutt: #rrggbb colors need a "direct color" terminfo (tmux-256color only declares 256)
+neomutt() {
+    if [ -n "$TMUX" ]; then TERM=tmux-direct command neomutt "$@"
+    else TERM=xterm-direct command neomutt "$@"; fi
+}
