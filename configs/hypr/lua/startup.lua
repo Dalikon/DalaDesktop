@@ -30,6 +30,5 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hypridle")
 
     -- Load plugins and apply any deferred config
-    hl.exec_cmd("hyprpm reload -n")
-    hl.exec_cmd("hyprctl reload -n")
+    hl.exec_cmd("hyprctl plugin load " .. home .. "/.local/lib/hyprland/libhy3.so && hyprctl reload -n")
 end)

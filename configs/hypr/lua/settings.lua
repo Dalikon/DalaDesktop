@@ -68,6 +68,10 @@ hl.config({
         pass_mouse_when_bound    = false,
     },
 
+    render = {
+        cm_auto_hdr = 0,
+    },
+
     xwayland = {
         enabled           = true,
         force_zero_scaling = true,
