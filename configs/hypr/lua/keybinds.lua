@@ -1,10 +1,5 @@
 -- Keybindings
 -- Sources: configs/Keybinds.conf (JaKooLit) + UserConfigs/UserKeybinds.conf
---
--- Every bind gets a description: SUPER+H / SUPER+SHIFT+K list them live from
--- `hyprctl binds -j` (UserScripts/KeyBinds.sh), so the help can't go stale.
--- Never use `hyprctl dispatch/keyword ...` strings here — they're broken in
--- Lua mode. Use hl.dsp.* objects or a Lua function instead.
 
 local home     = os.getenv("HOME")
 local scripts  = home .. "/.config/hypr/scripts"
@@ -44,11 +39,8 @@ bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd("[float; move 15% 5%; size 70% 
 bind(mod .. " + M",      hl.dsp.exec_cmd("wayscriber --daemon-toggle"), "Screen annotation (wayscriber)")
 
 ---------------------------------------------------------------------------
--- Layout fallback (master) — only when hy3 failed to load
+-- Layout (Master)
 ---------------------------------------------------------------------------
--- These master-layout dispatchers do nothing under hy3, so they are only bound
--- in the fallback case. Under hy3, SUPER+I/J/K/P, SUPER+CTRL+D and
--- SUPER+CTRL+Return are free.
 if not hy3 then
     bind(mod .. " + CTRL + D",      hl.dsp.layout("removemaster"),   "Master: remove master")
     bind(mod .. " + I",             hl.dsp.layout("addmaster"),      "Master: add master")
@@ -81,8 +73,6 @@ end
 ---------------------------------------------------------------------------
 -- Window state
 ---------------------------------------------------------------------------
--- Float every window on the workspace; if they are all floating already, tile them all.
--- (Replaces `workspaceopt allfloat`, which no longer exists.)
 local function toggle_float_all()
     local ws = hl.get_active_workspace()
     if not ws then return end
@@ -211,6 +201,8 @@ bind(mod .. " + CTRL + S",   function()
         hl.dispatch(hl.dsp.workspace.swap_monitors({ monitor1 = mons[1].name, monitor2 = mons[2].name }))
     end
 end, "Swap workspaces between monitors")
+bind(mod .. " + P",          hl.dsp.exec_cmd(uscripts .. "/DisplayMenu.sh"),        "Display mode menu (dock/laptop/extend/mirror…)")
+bind(mod .. " + SHIFT + P",  hl.dsp.exec_cmd("pkill -x wdisplays || wdisplays"),    "Display settings (wdisplays)")
 bind(mod .. " + SHIFT + M",  hl.dsp.exec_cmd(uscripts .. "/RofiBeats.sh"),          "Online music (RofiBeats)")
 bind(mod .. " + SHIFT + W",  hl.dsp.exec_cmd(uscripts .. "/WallpaperSelect.sh"),    "Wallpaper picker")
 bind(mod .. " + SHIFT + A",  hl.dsp.exec_cmd(scripts  .. "/Animations.sh"),         "Animation preset")
@@ -220,7 +212,7 @@ bind(mod .. " + CTRL + ALT + B", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"),      
 bind(mod .. " + CTRL + B",       hl.dsp.exec_cmd(scripts  .. "/WaybarStyles.sh"), "Waybar style")
 bind(mod .. " + ALT + B",        hl.dsp.exec_cmd(scripts  .. "/WaybarLayout.sh"), "Waybar layout")
 
--- Desktop zoom (magnifier). Was `hyprctl keyword`, which Lua mode rejects.
+-- Desktop zoom
 local function zoom(mult)
     return function()
         local f = hl.get_config("cursor.zoom_factor")

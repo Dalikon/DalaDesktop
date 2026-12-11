@@ -361,6 +361,15 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name  = "windowrule-wdisplays",
+    match = {
+        class = "^(wdisplays)$",
+    },
+    tag = "+settings",
+    center = true,
+})
+
+hl.window_rule({
     name  = "windowrule-45",
     match = {
         class = "(xdg-desktop-portal-gtk)",
