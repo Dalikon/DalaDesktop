@@ -312,3 +312,12 @@ tooltip {
 	padding: 0px 8px;
 	margin: 3px 4px;
 }
+
+#workspaces button:not(.hosting-monitor) {
+	opacity: 0.5;
+	box-shadow: inset 0 -2px @cyan;
+}
+
+#workspaces button.visible:not(.hosting-monitor) {
+	opacity: 1;
+}

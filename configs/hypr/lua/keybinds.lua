@@ -94,12 +94,6 @@ bind(mod .. " + SPACE",       hl.dsp.window.float({ action = "toggle" }), "Toggl
 bind(mod .. " + ALT + SPACE", toggle_float_all, "Float / tile all windows on workspace")
 bind(mod .. " + CTRL + O",    hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }), "Toggle window opacity")
 
----------------------------------------------------------------------------
--- Groups
----------------------------------------------------------------------------
-bind(mod .. " + G",          hl.dsp.group.toggle(), "Hyprland group: toggle")
-bind(mod .. " + CTRL + Tab", hl.dsp.group.next(),   "Hyprland group: next")
-
 -- Cycle floating windows, bring to top
 bind("ALT + Tab", hl.dsp.window.cycle_next(), "Cycle windows")
 hl.bind("ALT + Tab", hl.dsp.window.bring_to_top())
