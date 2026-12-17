@@ -156,7 +156,7 @@ hl.window_rule({
 hl.window_rule({
     name  = "windowrule-20",
     match = {
-        class = "^([Dd]iscord|[Ww]ebCord|[Vv]esktop)$",
+        class = "^([Dd]iscord|[Ww]ebCord|[Vv]esktop|im.riot.Riot|[Ee]lement)$",
     },
     tag = "+im",
 })
@@ -480,7 +480,7 @@ hl.window_rule({
     match = {
         tag = "im*",
     },
-    workspace = 2,
+    workspace = "special silent",
 })
 
 hl.window_rule({
