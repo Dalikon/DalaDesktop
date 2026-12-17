@@ -138,8 +138,8 @@ end
 ---------------------------------------------------------------------------
 -- Workspace navigation
 ---------------------------------------------------------------------------
-bind(mod ..           " + Tab", hl.dsp.focus({ workspace = "m+1" }), "Next workspace on monitor")
-bind(mod .. " + SHIFT + Tab",   hl.dsp.focus({ workspace = "m-1" }), "Previous workspace on monitor")
+bind(mod .. " + CTRL + Tab",         hl.dsp.focus({ workspace = "m+1" }), "Next workspace on monitor")
+bind(mod .. " + CTRL + SHIFT + Tab", hl.dsp.focus({ workspace = "m-1" }), "Previous workspace on monitor")
 
 bind(mod .. " + SHIFT + U", hl.dsp.window.move({ workspace = "special" }), "Send window to scratchpad")
 bind(mod .. " + U",         hl.dsp.workspace.toggle_special(),            "Show/hide scratchpad")
@@ -183,6 +183,7 @@ bind(mod .. " + SHIFT + S",                hl.dsp.exec_cmd(scripts .. "/ScreenSh
 ---------------------------------------------------------------------------
 -- Utilities and scripts
 ---------------------------------------------------------------------------
+bind(mod .. " + Tab",        hl.dsp.exec_cmd(uscripts .. "/WindowSwitcher.sh"),     "Switch to window (search by title)")
 bind(mod .. " + H",          hl.dsp.exec_cmd(uscripts .. "/KeyBinds.sh"),           "Search keybinds")
 bind(mod .. " + SHIFT + K",  hl.dsp.exec_cmd(uscripts .. "/KeyBinds.sh"),           "Search keybinds")
 bind(mod .. " + ALT + R",    hl.dsp.exec_cmd(uscripts .. "/Refresh.sh"),            "Refresh bar/notifications/etc.")
