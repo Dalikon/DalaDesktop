@@ -1,0 +1,13 @@
+# Which program opens which attachment type. First matching line wins; `copiousoutput`
+# means "show the output in NeoMutt's pager" (used by auto_view).
+
+# HTML in the browser on demand (the V macro), as text inline
+# (copied first: NeoMutt deletes its temp file as soon as the command returns)
+text/html; cp %s ~/.cache/neomutt/view.html && xdg-open ~/.cache/neomutt/view.html >/dev/null 2>&1 &; nametemplate=%s.html
+text/html; w3m -dump -T text/html -I %{charset} -O utf-8 %s; copiousoutput; nametemplate=%s.html
+
+# Images in the terminal (kitty, needs `set -g allow-passthrough on` inside tmux)
+image/*; kitty +kitten icat --hold %s; needsterminal
+
+# Everything else: the desktop default app
+application/pdf; cp %s ~/.cache/neomutt/view.pdf && xdg-open ~/.cache/neomutt/view.pdf >/dev/null 2>&1 &

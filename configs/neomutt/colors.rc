@@ -1,0 +1,51 @@
+# Colors matching Neovim: Kanagawa Dragon UI greys + Onedark Vivid accents.
+# Background is the terminal's own ("default"), so kitty's opacity shows through.
+# Syntax: color <object> [attrs] <foreground> <background> [pattern]. Reload: :source ~/.config/neomutt/neomuttrc
+#
+#   Onedark Vivid   red #ef596f  green #89ca78  yellow #e5c07b  blue #61afef
+#                   purple #d55fde  cyan #2bbac5  orange #d19a66  comment #7f848e
+#   Kanagawa Dragon fg #c5c9c5  bg+1 #282727  bg+2 #393836  grey #737c73
+
+# --- UI ---------------------------------------------------------------------
+color normal      default   default
+color status      #c5c9c5   #282727
+color indicator   bold default   #393836       # selected line, like Neovim's cursorline
+color tree        #737c73   default           # thread arrows
+color tilde       #393836   default
+color markers     #737c73   default
+color search      #282c34   #e5c07b
+color error       bold #ef596f   default 
+color warning     #d19a66   default
+color message     #89ca78   default
+color prompt      #61afef   default
+
+# --- Sidebar ----------------------------------------------------------------
+color sidebar_divider    #393836  default
+color sidebar_ordinary   #a6a69c  default
+color sidebar_highlight  default  #393836
+color sidebar_indicator  bold #61afef  default    # the folder that is open
+color sidebar_new        bold #e5c07b  default    # folders with new mail
+
+# --- Message list -----------------------------------------------------------
+color index_number  #5c6370  default
+color index_date    #7f848e  default
+color index_flags   #d19a66  default
+color index_tags    #d55fde  default
+color index         bold #61afef  default   "~N|~O"   # unread
+color index         bold #ef596f  default   "~F"      # flagged (F)
+color index         bold #d55fde  default   "~T"      # tagged for a ; action (t)
+color index         #5c6370  default       "~D"      # marked for deletion (d)
+
+# --- Reading ----------------------------------------------------------------
+color hdrdefault  #7f848e  default
+color header      bold #61afef  default   "^From:"
+color header      bold #e5c07b  default   "^Subject:"
+color header      #2bbac5  default       "^(To|Cc):"
+color quoted      #89ca78  default
+color quoted1     #61afef  default
+color quoted2     #d19a66  default
+color quoted3     #d55fde  default
+color signature   #7f848e  default
+color attachment  #d19a66  default
+color body        underline #2bbac5  default  "https?://[^ >)\"]+"
+color body        #d55fde  default "[-a-zA-Z0-9_.+]+@[-a-zA-Z0-9.]+\\.[a-z]+"

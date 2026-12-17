@@ -1,0 +1,116 @@
+#!/usr/bin/python3 -I
+"""Desktop notification for new mail in INBOX of dalibor@penas.dev (Seznam, no IMAP IDLE).
+
+Run periodically (systemd user timer mail-notify.timer). Waits for the NAS filter: a message is
+announced once it carries the filter's `sorted` keyword and is still in INBOX, so mail that gets
+moved to Receipts/Notifications never pops up. If the filter is down, a message that stays
+unsorted for UNSORTED_GRACE seconds is announced anyway.
+
+State (last announced UID, unsorted first-seen times): ~/.local/state/mail-notify.json
+"""
+import email.header
+import email.parser
+import imaplib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+USER = 'dalibor@penas.dev'
+HOST = 'imap.seznam.cz'
+SORTED = 'sorted'
+UNSORTED_GRACE = 300
+MAX_SHOWN = 5  # more new mails than this → one summary notification
+STATE = os.path.expanduser('~/.local/state/mail-notify.json')
+
+
+def password():
+    return subprocess.run(['secret-tool', 'lookup', 'service', 'seznam-mail', 'user', USER],
+                          capture_output=True, text=True, check=True).stdout.strip()
+
+
+def decode(value):
+    try:
+        return str(email.header.make_header(email.header.decode_header(value or '')))
+    except Exception:
+        return value or ''
+
+
+def notify(summary, body=''):
+    subprocess.run(['notify-send', '-a', 'Mail', '-i', 'mail-unread', summary, body])
+
+
+def load_state():
+    try:
+        with open(STATE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(state):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    tmp = STATE + '.tmp'
+    with open(tmp, 'w') as f:
+        json.dump(state, f)
+    os.replace(tmp, STATE)
+
+
+def main():
+    state = load_state()
+    imap = imaplib.IMAP4_SSL(HOST, timeout=60)
+    imap.login(USER, password())
+    imap.select('INBOX', readonly=True)  # read-only: never marks anything as read
+
+    _, data = imap.uid('search', None, 'ALL')
+    uids = [int(u) for u in data[0].split()]
+    if 'last' not in state:  # first run: start from now, don't announce the backlog
+        state = {'last': max(uids, default=0), 'pending': {}}
+        save_state(state)
+        return
+
+    present = set(uids)
+    pending = {k: v for k, v in state.get('pending', {}).items() if int(k) in present}
+    new = [u for u in uids if u > state['last']]
+    check = sorted(set(new) | {int(k) for k in pending})
+    announce, now = [], time.time()
+    if check:
+        _, data = imap.uid('fetch', ','.join(map(str, check)),
+                           '(FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT)])')
+        for item in data:
+            if not isinstance(item, tuple):
+                continue
+            meta = item[0].decode()
+            uid = int(re.search(r'UID (\d+)', meta).group(1))
+            flags = re.search(r'FLAGS \(([^)]*)\)', meta).group(1).lower().split()
+            if '\\seen' in flags:
+                pending.pop(str(uid), None)
+                continue  # already read elsewhere (K-9, NeoMutt)
+            first = pending.setdefault(str(uid), now)
+            if SORTED in flags or now - first >= UNSORTED_GRACE:
+                headers = email.parser.BytesHeaderParser().parsebytes(item[1])
+                announce.append((uid, decode(headers['From']), decode(headers['Subject'])))
+    imap.logout()
+
+    # unsorted mail inside the grace period is re-checked next run
+    done = {u for u, _, _ in announce}
+    state['last'] = max(new, default=state['last'])
+    state['pending'] = {k: v for k, v in pending.items() if int(k) not in done}
+    save_state(state)
+
+    if len(announce) > MAX_SHOWN:
+        notify(f'{len(announce)} new mails', '\n'.join(f for _, f, _ in announce[:MAX_SHOWN]) + '\n…')
+    else:
+        for _, sender, subject in announce:
+            notify(re.sub(r'\s*<[^>]+>', '', sender) or sender, subject)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, imaplib.IMAP4.error, subprocess.CalledProcessError) as e:
+        # offline, Seznam hiccup, keyring locked: try again next run
+        print(f'mail-notify: {e}', file=sys.stderr)
+        sys.exit(0)

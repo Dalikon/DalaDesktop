@@ -1,0 +1,50 @@
+# NeoMutt: dalibor@penas.dev on Seznam Email Profi, straight over IMAP (nothing stored locally
+# except caches). Reference: `man neomuttrc`, or https://neomutt.org/guide/
+
+# --- Account ---------------------------------------------------------------
+set real_name = "Dalibor Peňas"
+set from      = "dalibor@penas.dev"
+set imap_user = "dalibor@penas.dev"
+set smtp_user = "dalibor@penas.dev"
+# Password from the GNOME keyring (stored with: secret-tool store service seznam-mail user dalibor@penas.dev)
+set imap_pass = "`secret-tool lookup service seznam-mail user dalibor@penas.dev`"
+set smtp_pass = $imap_pass
+
+set folder    = "imaps://imap.seznam.cz/"
+set spool_file = "+INBOX"
+set smtp_url  = "smtps://smtp.seznam.cz:465/"
+
+# Seznam's special folders (lowercase)
+set record    = "+sent"   # copy of sent mail; if Seznam also saves one, you'll see doubles → unset
+set trash     = "+trash"
+# Drafts on disk, so you can postpone a message while offline
+set postponed = "~/.local/share/neomutt/drafts"
+
+mailboxes +INBOX +Receipts +Notifications +sent
+
+# --- Seznam specifics ------------------------------------------------------
+# Header fetch is slow (~300/min) → cache headers and bodies locally
+set header_cache     = "~/.cache/neomutt/headers"
+set message_cache_dir = "~/.cache/neomutt/bodies"
+# No IMAP IDLE on Seznam; check for new mail every 5 minutes
+set mail_check = 300
+set imap_keep_alive = 120   # Seznam drops idle sessions after ~30 min
+
+# --- Reading ---------------------------------------------------------------
+set mailcap_path = "~/.config/neomutt/mailcap"
+auto_view text/html                         # render HTML mail as text via w3m
+alternative_order text/plain text/enriched text/html
+set sort = reverse-date
+
+# --- Keys (a few to start with; `?` lists all bindings in the current menu) ----
+# ',' is free by default (g is group-reply, c is change-folder)
+macro index,pager ,i "<change-folder>=INBOX<enter>"         "go to INBOX"
+macro index,pager ,r "<change-folder>=Receipts<enter>"      "go to Receipts"
+macro index,pager ,n "<change-folder>=Notifications<enter>" "go to Notifications"
+macro index,pager ,s "<change-folder>=sent<enter>"          "go to sent"
+# Open the HTML part of the current mail in the browser
+macro index,pager,attach V "<view-attachments><search>html<enter><view-mailcap><exit>" "open HTML in browser"
+
+# --- Colors ------------------------------------------------------------------
+set color_directcolor = yes   # allow #rrggbb colors (kitty + tmux with RGB support)
+source ~/.config/neomutt/colors.rc
