@@ -47,3 +47,14 @@ InstallRepos/
 # Rewritten by the monitor watcher (UserScripts/detectMonitorChange2.sh) on every dock/undock
 configs/hypr/monitors.lua
 configs/waybar/config
+
+# Rewritten by the apps themselves
+configs/Thunar/accels.scm
+configs/xfce4/xfconf/xfce-perchannel-xml/thunar.xml
+configs/solaar/config.yaml
+configs/pavucontrol.ini
+configs/Mousepad/
+configs/htop/
+configs/VCG/
+configs/unity3d/
+configs/Yubico/

@@ -1,4 +1,5 @@
 [Default Applications]
+text/plain=org.xfce.mousepad.desktop
 inode/directory=thunar.desktop
 application/x-wayland-gnome-saved-search=thunar.desktop
 text/html=brave-browser.desktop
@@ -9,6 +10,8 @@ x-scheme-handler/unknown=brave-browser.desktop
 x-scheme-handler/nc=com.nextcloud.desktopclient.nextcloud.desktop
 application/octet-stream=gimp.desktop
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+model/gltf-binary=meshlab.desktop
+model/obj=meshlab.desktop
 
 [Added Associations]
 text/plain=org.xfce.mousepad.desktop;
@@ -19,3 +22,6 @@ text/html=org.mozilla.firefox.desktop;
 image/x-panasonic-rw=rawtherapee.desktop;
 application/octet-stream=gimp.desktop;
 image/jpeg=org.gnome.Loupe.desktop;
+model/gltf-binary=meshlab.desktop;
+model/obj=meshlab.desktop;
+model/mtl=meshlab.desktop;
