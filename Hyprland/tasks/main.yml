@@ -24,7 +24,6 @@
     - sdegler/hyprland          # main hyprland packages (solopasha no longer maintained)
     - erikreider/SwayNotificationCenter
     - errornointernet/packages  # wallust only — restricted below
-    - tofik/nwg-shell           # nwg-displays only — restricted below
     - alternateved/eza
     - relativesure/all-packages
 
@@ -39,12 +38,6 @@
   lineinfile:
     path: "/etc/yum.repos.d/_copr:copr.fedorainfracloud.org:errornointernet:packages.repo"
     line: "includepkgs=wallust"
-
-- name: Restrict tofik/nwg-shell to nwg-displays only
-  become: true
-  lineinfile:
-    path: "/etc/yum.repos.d/_copr:copr.fedorainfracloud.org:tofik:nwg-shell.repo"
-    line: "includepkgs=nwg-displays"
 
 # ── Hyprland core ────────────────────────────────────────────────────────────
 - name: Install Hyprland core packages
@@ -189,7 +182,7 @@
   become: true
   dnf:
     name:
-      - nwg-displays
+      - wdisplays
       - nwg-look
     state: present
 

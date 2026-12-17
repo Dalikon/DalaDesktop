@@ -17,7 +17,7 @@ This installs git and ansible, clones the repo, and runs the playbook.
 - **Hyprland** stack: hyprland, hyprlock, hypridle, swww, waybar, swaync, rofi, kitty, wallust
 - **Utilities**: thunar, blueman, nm-applet, cliphist, grim, slurp, swappy, nwg-displays, solaar
 - **Dev**: neovim (lazy.nvim auto-installs on first run), tmux, git, python3
-- **Apps**: brave-browser, obsidian, obs-studio, krita, gimp, virt-manager
+- **Apps**: brave-browser, obs-studio, krita, gimp, virt-manager
 - **Built from source**: sunsetr (colour temperature)
 
 ## Manual steps after first login into Hyprland

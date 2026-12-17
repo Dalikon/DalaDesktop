@@ -124,8 +124,6 @@
       tags: [Fonts]
     - role: BraveBrowser
       tags: [BraveBrowser]
-    - role: InstallObsidian
-      tags: [InstallObsidian]
     - role: SDDM
       when: install_sddm | bool
       tags: [SDDM]
