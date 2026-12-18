@@ -39,6 +39,7 @@ configs/kritarc
 configs/Raspberry Pi/
 configs/uv/
 configs/Nextcloud/
+configs/rclone/
 configs/autostart/
 
 # Build artifacts

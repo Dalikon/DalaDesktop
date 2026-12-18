@@ -39,6 +39,19 @@ Copy your private keys to `~/.ssh/` and set correct permissions:
 chmod 600 ~/.ssh/id_*
 ```
 
+### Nextcloud mount
+
+Create the rclone remote with a Nextcloud app password (stored in `~/.config/rclone/rclone.conf`, ignored by git), then start the mount at `~/Nextcloud`:
+
+```bash
+read -rsp 'App password: ' NC_PASS
+rclone config create nextcloud webdav vendor=nextcloud user=<user> \
+  url=https://nextcloud.penas.dev/remote.php/dav/files/<user> pass="$NC_PASS" --obscure
+systemctl --user start nextcloud-mount.service
+```
+
+`nccp` copies and `ncmv` moves files or folders there.
+
 ## Optional roles
 
 ### Nvidia drivers

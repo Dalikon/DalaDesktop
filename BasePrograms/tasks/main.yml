@@ -24,6 +24,7 @@
       - gthumb
       - gnome-calculator
       - virt-manager
+      - rclone
     state: present
 
 # LSP servers for Neovim
@@ -138,6 +139,16 @@
   command: flatpak install -y flathub org.ferdium.Ferdium
   args:
     creates: /var/lib/flatpak/app/org.ferdium.Ferdium
+
+- name: Enable Nextcloud mount service
+  become: false
+  systemd:
+    name: nextcloud-mount.service
+    enabled: true
+    daemon_reload: true
+    scope: user
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ uid }}"
 
 # lazy.nvim (plugin manager) bootstraps itself automatically on the first
 # `nvim` run — no manual install step needed since the config is already

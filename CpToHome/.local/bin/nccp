@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+REMOTE="nextcloud:"
+MOUNT="$HOME/Nextcloud"
+SERVICE="nextcloud-mount.service"
+
+name=$(basename "$0")
+[[ $name == ncmv ]] && move=1 || move=0
+
+usage() {
+    cat <<EOF
+Usage: $name [-f] SOURCE... [~/Nextcloud/DEST]
+
+nccp copies and ncmv moves files or folders to Nextcloud.
+Without a destination you pick a folder with fzf.
+
+  -f, --force   overwrite/merge without asking
+  -h, --help    show this help
+EOF
+}
+
+die() { echo "$name: $*" >&2; exit 1; }
+
+in_mount() { [[ $1 == "$MOUNT" || $1 == "$MOUNT"/* ]]; }
+
+# Prints "dir", "file" or "none"; fails when the server can't be asked.
+remote_type() {
+    [[ -z $1 ]] && { echo dir; return; }
+    local out rc
+    out=$(rclone lsjson --stat "$REMOTE$1" 2>&1)
+    rc=$?
+    if ((rc == 3 || rc == 4)); then echo none
+    elif ((rc != 0)); then echo "$out" >&2; return 1
+    elif [[ $out =~ \"IsDir\":\ *true ]]; then echo dir
+    else echo file
+    fi
+}
+
+force=0
+args=()
+while (($#)); do
+    case $1 in
+        -f|--force) force=1 ;;
+        -h|--help) usage; exit 0 ;;
+        --) shift; args+=("$@"); break ;;
+        -*) usage >&2; exit 2 ;;
+        *) args+=("$1") ;;
+    esac
+    shift
+done
+((${#args[@]})) || { usage >&2; exit 2; }
+
+dest=
+have_dest=0
+into=0
+last=${args[-1]}
+last_abs=$(realpath -ms -- "$last")
+if in_mount "$last_abs"; then
+    have_dest=1
+    dest=${last_abs#"$MOUNT"}
+    dest=${dest#/}
+    [[ $last == */ ]] && into=1
+    unset 'args[-1]'
+fi
+((${#args[@]})) || die "no source given"
+
+for src in "${args[@]}"; do
+    [[ -e $src ]] || die "no such file or folder: $src"
+    in_mount "$(realpath -ms -- "$src")" && die "$src is already on Nextcloud, use plain cp/mv"
+    ((move)) && [[ -L ${src%/} ]] && die "$src is a symlink, not moving it"
+done
+
+if ((!have_dest)); then
+    dest=$({ echo /; rclone lsf -R --dirs-only --max-depth 2 "$REMOTE" | sort; } |
+        fzf --prompt="Nextcloud folder> " --height=60% --reverse) || exit 130
+    dest=${dest%/}
+    into=1
+fi
+
+((${#args[@]} > 1)) && into=1
+dest_type=$(remote_type "$dest") || die "can't reach Nextcloud"
+[[ $dest_type == dir ]] && into=1
+[[ $dest_type == file ]] && ((into)) && die "$dest is a file, not a folder"
+
+failed=0
+for src in "${args[@]}"; do
+    abs=$(realpath -ms -- "$src")
+    if ((into)); then target="${dest:+$dest/}$(basename "$abs")"; else target=$dest; fi
+    abs=$(realpath -- "$src")
+    [[ -d $abs ]] && src_type=dir || src_type=file
+
+    target_type=$(remote_type "$target") || { failed=1; continue; }
+    if [[ $target_type != none ]]; then
+        if [[ $target_type != "$src_type" ]]; then
+            echo "$name: $target exists and is a $target_type, skipping $src" >&2
+            failed=1
+            continue
+        fi
+        if ((!force)); then
+            [[ $src_type == dir ]] && action="merge into it, replacing files that differ" || action="overwrite"
+            [[ -t 0 ]] || { echo "$name: $target exists, use -f to $action" >&2; failed=1; continue; }
+            read -rp "$target exists: $action? [y/N] " answer
+            [[ $answer == [yY]* ]] || { echo "skipped $src"; continue; }
+        fi
+    fi
+
+    if [[ $src_type == dir ]]; then
+        if ((move)); then
+            cmd=(move --create-empty-src-dirs --delete-empty-src-dirs)
+        else
+            cmd=(copy --create-empty-src-dirs)
+        fi
+    else
+        ((move)) && cmd=(moveto) || cmd=(copyto)
+    fi
+
+    if rclone "${cmd[@]}" --progress "$abs" "$REMOTE$target"; then
+        if ((move)) && [[ -d $abs ]]; then
+            find "$abs" -depth -type d -empty -delete
+            [[ -d $abs ]] && { echo "$name: some items were not moved and are still in $src" >&2; failed=1; }
+        fi
+        echo "$src -> ~/Nextcloud/$target"
+    else
+        echo "$name: failed: $src" >&2
+        failed=1
+    fi
+done
+
+systemctl --user --quiet is-active "$SERVICE" && systemctl --user reload "$SERVICE"
+exit "$failed"

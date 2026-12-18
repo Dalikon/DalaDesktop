@@ -1,0 +1,15 @@
+[Unit]
+Description=Nextcloud mount at ~/Nextcloud (rclone)
+ConditionPathExists=%E/rclone/rclone.conf
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+ExecStartPre=/usr/bin/mkdir -p %h/Nextcloud
+ExecStart=/usr/bin/rclone mount nextcloud: %h/Nextcloud --vfs-cache-mode full --vfs-cache-max-size 10G --vfs-cache-max-age 168h --dir-cache-time 1m
+ExecReload=/usr/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=default.target
